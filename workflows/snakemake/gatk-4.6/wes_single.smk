@@ -35,8 +35,18 @@ if GENOME not in config.get("resources", {}):
 if PIPELINE == "wes" and GENOME == "hg38":
     raise ValueError("genome='hg38' is only supported for pipeline='wgs'")
 
-CLEANUP_BAM = bool(config.get("cleanup_bam", False))
-EXPORT_MTDNA_BAM = bool(config.get("export_mtdna_bam", False))
+def config_bool(key):
+    # Snakemake CLI config may preserve lowercase YAML booleans as strings.
+    value = config.get(key, False)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.lower() in ("true", "false"):
+        return value.lower() == "true"
+    raise ValueError(f"config[{key}] must be true or false")
+
+
+CLEANUP_BAM = config_bool("cleanup_bam")
+EXPORT_MTDNA_BAM = config_bool("export_mtdna_bam")
 QC_COVERAGE_REGION = str(config.get("qc_coverage_region") or os.environ.get("CBICALL_COVERAGE_REGION") or "chr1").strip()
 if not QC_COVERAGE_REGION:
     raise ValueError("qc_coverage_region must be a non-empty contig name")
@@ -455,7 +465,7 @@ rule coverage_stats:
         {SAM} index "$out_raw"   2>> {log}
         {SAM} index "$out_dedup" 2>> {log}
 
-        bash {COV} {ID} "$out_raw" "$out_dedup" {PIPELINE} \
+        GENOME={GENOME:q} bash {COV} {ID} "$out_raw" "$out_dedup" {PIPELINE} \
           > {output.cov} 2>> {log}
 
         rm -f "$out_raw" "$out_dedup" "$out_raw.bai" "$out_dedup.bai"

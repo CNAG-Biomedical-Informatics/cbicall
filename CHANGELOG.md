@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix BAM retention and cleanup across native backends.
+- Fix hg38 coverage reporting and reject reference/BAM contig mismatches.
+
 ## 1.3.0 - 2026-08-22
 
 - Correct MToolBox deletion handling and annotation CSV detection.

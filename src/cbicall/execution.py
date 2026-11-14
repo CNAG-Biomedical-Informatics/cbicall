@@ -937,6 +937,8 @@ class CromwellRunner(BaseRunner):
         metadata = json.loads(self.metadata_json.read_text(encoding="utf-8"))
         outputs = metadata.get("outputs") or {}
         destinations = {
+            "bams": "01_bam",
+            "bam_indexes": "01_bam",
             "gvcf": "02_varcall",
             "raw_vcf": "02_varcall",
             "qc_vcf": "02_varcall",

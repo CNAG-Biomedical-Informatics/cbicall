@@ -67,6 +67,8 @@ workflow CBIcallWesSingle {
     File vcf_hash = RunWesSingle.vcf_hash
     Array[File] mtdna_bam = RunWesSingle.mtdna_bam
     Array[File] mtdna_bai = RunWesSingle.mtdna_bai
+    Array[File] bams = RunWesSingle.bams
+    Array[File] bam_indexes = RunWesSingle.bam_indexes
     Array[File] logs = RunWesSingle.logs
   }
 }
@@ -304,7 +306,7 @@ task RunWesSingle {
     ~{samtools} index "$out_raw" 2>> "$LOG"
     ~{samtools} index "$out_dedup" 2>> "$LOG"
 
-    bash "~{coverage_script}" "~{id}" "$out_raw" "$out_dedup" "~{pipeline}" \
+    GENOME="~{genome}" bash "~{coverage_script}" "~{id}" "$out_raw" "$out_dedup" "~{pipeline}" \
       > "$STATSDIR/~{id}.coverage.txt" 2>> "$LOG"
     bash "~{vcf2sex_script}" "$VARCALLDIR/~{id}.hc.QC.vcf.gz" \
       > "$STATSDIR/~{id}.sex.txt" 2>> "$LOG"
@@ -330,6 +332,8 @@ task RunWesSingle {
     File vcf_hash = "03_stats/" + id + ".vcf.sha256.txt"
     Array[File] mtdna_bam = glob("exports/mtdna/*.bam")
     Array[File] mtdna_bai = glob("exports/mtdna/*.bam.bai")
+    Array[File] bams = glob("01_bam/*.bam")
+    Array[File] bam_indexes = glob("01_bam/*.bai")
     Array[File] logs = glob("logs/*")
   }
 

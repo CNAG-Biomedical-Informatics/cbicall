@@ -231,7 +231,7 @@ process ALIGN_RG {
     tag { base }
     cpus { params.threads as int }
 
-    publishDir BAMDIR, mode: 'copy', pattern: '*.rg.bam'
+    publishDir BAMDIR, mode: 'copy', pattern: '*.rg.bam', enabled: !CLEANUP_BAM
     publishDir LOGDIR, mode: 'copy', pattern: '*.log'
 
     input:
@@ -264,7 +264,7 @@ process ALIGN_RG {
 }
 
 process MERGE_BAMS {
-    publishDir BAMDIR, mode: 'copy', pattern: "${ID}.rg.merged.bam*"
+    publishDir BAMDIR, mode: 'copy', pattern: "${ID}.rg.merged.bam*", enabled: !CLEANUP_BAM
     publishDir LOGDIR, mode: 'copy', pattern: '*.log'
 
     input:
@@ -291,7 +291,10 @@ process MERGE_BAMS {
 }
 
 process MARK_DUPLICATES {
-    publishDir BAMDIR, mode: 'copy', pattern: "${ID}.rg.merged.dedup*"
+    // Do not publish BAMs scheduled for cleanup: publication is asynchronous.
+    publishDir BAMDIR, mode: 'copy', pattern: "${ID}.rg.merged.dedup*", saveAs: { name ->
+        CLEANUP_BAM && (name.endsWith('.bam') || name.endsWith('.bai')) ? null : name
+    }
     publishDir LOGDIR, mode: 'copy', pattern: '*.log'
 
     input:
@@ -320,7 +323,9 @@ process MARK_DUPLICATES {
 }
 
 process BQSR {
-    publishDir BAMDIR, mode: 'copy', pattern: "${ID}.rg.merged.dedup.recal*"
+    publishDir BAMDIR, mode: 'copy', pattern: "${ID}.rg.merged.dedup.recal*", saveAs: { name ->
+        CLEANUP_BAM && (name.endsWith('.bam') || name.endsWith('.bai')) ? null : name
+    }
     publishDir LOGDIR, mode: 'copy', pattern: '*.log'
 
     input:
@@ -560,7 +565,7 @@ process COVERAGE_STATS {
     ${SAM} index "\$out_raw" 2>> ${q("${ID}.08_coverage_stats.log")}
     ${SAM} index "\$out_dedup" 2>> ${q("${ID}.08_coverage_stats.log")}
 
-    bash ${q(COV)} ${q(ID)} "\$out_raw" "\$out_dedup" ${q(PIPELINE)} > ${q("${ID}.coverage.txt")} 2>> ${q("${ID}.08_coverage_stats.log")}
+    GENOME=${q(GENOME)} bash ${q(COV)} ${q(ID)} "\$out_raw" "\$out_dedup" ${q(PIPELINE)} > ${q("${ID}.coverage.txt")} 2>> ${q("${ID}.08_coverage_stats.log")}
 
     rm -f "\$out_raw" "\$out_dedup" "\$out_raw.bai" "\$out_dedup.bai"
     """

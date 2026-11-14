@@ -7,7 +7,7 @@
 #
 #   Last Modified: May/02/2025
 
-set -eu
+set -euo pipefail
 
 # Usage: $0 <sampleID> <raw.bam> <dedup.bam> [WES|WGS]
 if [ $# -lt 3 ] || [ $# -gt 4 ]; then
@@ -44,8 +44,19 @@ else
   exit 1
 fi
 
+# Reject reference/BAM naming mismatches rather than report zero coverage.
+for bam in "$RAWBAM" "$DEDUPBAM"; do
+  if ! "${SAM}" view -H "$bam" | awk -v chr="$chrN" '
+      $1 == "@SQ" { for (i=2; i<=NF; i++) if ($i == "SN:" chr) found=1 }
+      END { exit !found }'; then
+    echo "Error: coverage contig '$chrN' is missing from BAM header: $bam (GENOME=${GENOME:-unset})" >&2
+    exit 1
+  fi
+done
+
 # Create a temp file to hold a 0-based BED region for the selected contig
 TMPREG=$(mktemp)
+trap 'rm -f "$TMPREG"' EXIT
 case "$mode_upper" in
   WES)
     # WES: filter Picard IntervalList (1-based inclusive) for the selected contig,
@@ -96,7 +107,7 @@ REGION="$TMPREG"
 span=$(awk '{s+=($3-$2)} END{print s+0}' "$REGION")
 
 # Sum of depths (including duplicates) from raw BAM over the region
-dup_sum=$("${SAM}" depth -b "$REGION" "$RAWBAM" 2>/dev/null | awk '{s+=$3} END{print s+0}')
+dup_sum=$("${SAM}" depth -b "$REGION" "$RAWBAM" | awk '{s+=$3} END{print s+0}')
 
 # Count total reads in BAM and bail if empty
 total_reads=$("${SAM}" view -c "$RAWBAM")
