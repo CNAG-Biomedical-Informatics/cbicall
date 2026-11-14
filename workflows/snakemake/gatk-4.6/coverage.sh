@@ -30,7 +30,7 @@ sid=$1
 RAWBAM=$2
 DEDUPBAM=$3
 mode="${4:-WES}"
-mode_upper="${mode^^}"
+mode_upper=$(printf '%s' "$mode" | LC_ALL=C tr '[:lower:]' '[:upper:]')
 
 requested_region="${CBICALL_COVERAGE_REGION:-chr1}"
 if awk -v chr="$requested_region" '$1==chr {found=1} END{exit !found}' "${FASTA}.fai"; then

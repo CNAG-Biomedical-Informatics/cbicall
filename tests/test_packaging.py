@@ -179,10 +179,12 @@ def test_release_workflows_enforce_tag_only_policy():
     docker = (workflows / "docker-build-multi-arch.yml").read_text(encoding="utf-8")
     releasing = (root / "RELEASING.md").read_text(encoding="utf-8")
 
-    assert 'push:\n    tags:\n      - "v*"' in stable
+    assert "\n  push:" not in stable
+    assert "workflow_dispatch:" in stable
+    assert "required: true" in stable
     assert "\n  release:" not in stable
-    assert "RELEASE_TAG: ${{ inputs.tag || github.ref_name }}" in stable
-    assert "ref: ${{ env.RELEASE_TAG }}" in stable
+    assert "RELEASE_TAG: ${{ inputs.tag }}" in stable
+    assert "ref: refs/tags/${{ inputs.tag }}" in stable
     assert "refs/tags/$RELEASE_TAG" in stable
     assert "Release tag $RELEASE_TAG must be annotated" in stable
     assert "name: pypi" in stable
@@ -196,9 +198,19 @@ def test_release_workflows_enforce_tag_only_policy():
     assert "https://test.pypi.org/legacy/" in test
 
     assert "tag:" in docker
-    assert "ref: ${{ inputs.tag }}" in docker
+    assert "ref: refs/tags/${{ inputs.tag }}" in docker
     assert "refs/tags/$RELEASE_TAG" in docker
     assert "Docker release tag $RELEASE_TAG must be annotated" in docker
+    assert "setup-qemu-action" not in docker
+    assert "runner: ubuntu-24.04-arm" in docker
+    assert "runner: ubuntu-24.04\n" in docker
+    assert "runs-on: ${{ matrix.runner }}" in docker
+    assert "platforms: linux/${{ matrix.arch }}" in docker
+    assert "needs: [release, build]" in docker
+    assert "push-by-digest=true" in docker
+    assert 'docker run --rm "$IMAGE@$DIGEST" cbicall --version' in docker
+    assert 'imagetools create --tag "$IMAGE:latest" "$IMAGE:$VERSION"' in docker
+    assert "Pushing a tag does not publish to PyPI" in releasing
     assert "Git tags are the canonical release records" in releasing
     assert "Never reuse a published version" in releasing
 
@@ -208,3 +220,23 @@ def test_packaged_cohort_sample_map_is_portable():
     text = sample_map.read_text(encoding="utf-8")
     assert "/media/" not in text
     assert "./gvcfs/CNAG99901P.hc.g.vcf.gz" in text
+
+
+def test_release_workflows_require_manual_tag_and_native_builds():
+    workflows = paths.runtime_root() / ".github" / "workflows"
+    for filename in ("publish-pypi.yml", "docker-build-multi-arch.yml"):
+        workflow = yaml.load((workflows / filename).read_text(), Loader=yaml.BaseLoader)
+        assert set(workflow["on"]) == {"workflow_dispatch"}
+        tag = workflow["on"]["workflow_dispatch"]["inputs"]["tag"]
+        assert tag["required"] == "true"
+        assert tag["type"] == "string"
+    docker = yaml.safe_load((workflows / "docker-build-multi-arch.yml").read_text())
+    jobs = docker["jobs"]
+    assert jobs["build"]["strategy"]["matrix"]["include"] == [
+        {"arch": "amd64", "runner": "ubuntu-24.04"},
+        {"arch": "arm64", "runner": "ubuntu-24.04-arm"},
+    ]
+    assert jobs["build"]["needs"] == "release"
+    assert set(jobs["publish"]["needs"]) == {"release", "build"}
+    assert jobs["build"]["runs-on"] == "${{ matrix.runner }}"
+    assert docker["concurrency"]["cancel-in-progress"] is False

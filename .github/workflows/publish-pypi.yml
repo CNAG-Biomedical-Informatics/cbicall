@@ -1,9 +1,6 @@
 name: Publish to PyPI
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       tag:
@@ -13,10 +10,10 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  RELEASE_TAG: ${{ inputs.tag }}
 
 concurrency:
-  group: pypi-${{ inputs.tag || github.ref }}
+  group: pypi-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -25,10 +22,17 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Validate release tag input
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Enter an existing annotated stable tag, such as v1.3.1.'
+            exit 1
+          fi
+
       - name: Check out release
         uses: actions/checkout@v5
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
 
       - name: Set up Python
