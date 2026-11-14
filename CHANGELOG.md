@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 - 2026-11-14
 
 - Fix BAM retention and cleanup across native backends.
 - Fix hg38 coverage reporting and reject reference/BAM contig mismatches.

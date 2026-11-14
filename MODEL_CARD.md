@@ -8,12 +8,12 @@
 | Field | Value |
 |---|---|
 | Name | CBIcall |
-| Version | 1.3.0 |
+| Version | 1.3.1 |
 | Type | Software or library |
 | Owner partner and contact | CNAG / Manuel Rueda / [manuel.rueda@cnag.eu](mailto:manuel.rueda@cnag.eu) |
 | License | GPL-3.0-or-later |
 | Repository and DOI | [GitHub repository](https://github.com/CNAG-Biomedical-Informatics/cbicall); [doi:10.1093/bioadv/vbag232](https://doi.org/10.1093/bioadv/vbag232) |
-| Release date | 2026-08-22 |
+| Release date | 2026-11-14 |
 | Related task or deliverable | WP 3.2 |
 | How to cite | Rueda M, Fernandez-Orth D, Gut IG. CBIcall: a configuration-driven framework for variant calling in large sequencing cohorts. *Bioinformatics Advances*. 2026;6(1):vbag232. [doi:10.1093/bioadv/vbag232](https://doi.org/10.1093/bioadv/vbag232). |
 
