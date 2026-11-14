@@ -1,9 +1,9 @@
 # nf-core Provider
 
 CBIcall can launch registered [nf-core](https://nf-co.re/) pipelines through
-[Nextflow](https://www.nextflow.io/docs/latest/). CBIcall validates the YAML
-contract, pins the registered nf-core release, writes the Nextflow params/config
-files, and records the run metadata. The nf-core pipeline keeps its own upstream
+[Nextflow](https://www.nextflow.io/docs/latest/). CBIcall checks your YAML
+parameters, runs the pinned nf-core release, writes the Nextflow parameter and configuration
+files, and records the run metadata. The nf-core pipeline keeps its own
 output layout and runtime behavior.
 
 In CBIcall terms, nf-core is a **workflow provider** and Nextflow is the
@@ -43,18 +43,18 @@ CBIcall's `nfcore_singularity_cache_dir` setting.
 
 ## How CBIcall Complements nf-core
 
-CBIcall is not a replacement for nf-core. nf-core provides community-maintained
-pipelines run by Nextflow; CBIcall adds a project-level execution contract
-around selected registered provider entries.
+nf-core supplies community-maintained pipelines that run with Nextflow.
+For the nf-core pipelines registered in CBIcall, CBIcall checks the launch
+settings and saves reports for inspecting and comparing runs.
 
 | Aspect | nf-core / Nextflow | CBIcall |
 | --- | --- | --- |
-| Main role | Community pipeline ecosystem | Project-level execution contract |
+| Main role | Community-maintained pipelines | Configuration checks and run auditing |
 | Validation | Parameter and samplesheet schemas | Pipeline/mode/genome/backend/resource compatibility |
 | Configuration | Samplesheets, params, profiles, configs | User YAML plus controlled registries |
-| Outputs | Pipeline-native layout | Deterministic run directory and output inventory |
+| Outputs | Pipeline-native layout | Run directory and output inventory |
 | Provenance | Nextflow reports and logs | `log.json`, `run-report.json`, fingerprints, VCF hashes |
-| Offline/HPC use | Requires staged code, containers, references, and caches | Records the resolved runtime/resource contract |
+| Offline/HPC use | Requires staged code, containers, references, and caches | Records the selected runtime and resources |
 
 ## Demo Smoke Test
 

@@ -6,12 +6,14 @@ only for bundled `cbicall-core` workflows.
 
 ## 1. Get the image
 
-For reproducible analyses, use a released version rather than `latest`:
+Pull the latest image:
 
 ```bash
-export CBICALL_IMAGE=manuelrueda/cbicall:1.3.0
+export CBICALL_IMAGE=manuelrueda/cbicall:latest
 docker pull "$CBICALL_IMAGE"
 ```
+
+For reproducible analyses, replace `latest` with a specific released version.
 
 <details>
 <summary>Build the checked-out source instead</summary>

@@ -7,23 +7,23 @@
 **CBIcall** (**C**NAG **B**iomedical **I**nformatics framework for variant **call**ing) is a configuration-driven framework for reproducible variant calling in large sequencing cohorts.
 
 :::tip[In one sentence]
-CBIcall validates a parameters YAML file against approved workflow and resource contracts, creates a deterministic run directory, and records structured reports for audit and run comparison.
+CBIcall checks your YAML parameters, runs the selected workflow, and saves logs and reports so you can inspect and compare results.
 :::
 
 
 ## Execution Contract
 
-CBIcall separates routine user input from framework-managed implementation and
-resource definitions.
+Your YAML describes the analysis. The workflow registry and resource catalog
+describe how to run it and which tools and references it needs.
 
 | Contract layer | Purpose |
 | --- | --- |
-| Parameters YAML | User analysis intent: inputs, pipeline, mode, genome, backend, and runtime options. |
+| Parameters YAML | Inputs, pipeline, mode, genome, backend, and runtime options. |
 | Workflow registry | Approved workflow implementations and backend-specific entrypoints. |
 | Resource catalog | External references, tool/resource bundles, compatibility rules, and resource identity. |
 
-This separation is the basis for validation, provenance capture, and repeatable
-run comparison across computing environments.
+CBIcall checks these together before launching a run and records what was used
+for later comparison.
 
 ## What CBIcall Does
 
@@ -31,7 +31,7 @@ CBIcall does not re-implement alignment or variant-calling algorithms; those
 steps remain in curated pipeline implementations built from established tools such as BWA,
 GATK, MToolBox, Snakemake, Nextflow, Cromwell, and selected nf-core pipelines.
 
-- validates the **parameters YAML** and compatibility contract before launch
+- checks the **parameters YAML** and workflow compatibility before launch
 - resolves **Bash**, **Snakemake**, **Nextflow**, or **Cromwell** workflow backends
 - checks the selected workflow against the **resource catalog** when resources are required
 - records **logs, run reports, workflow fingerprints, resource identity, output inventories, normalized VCF hashes, and run comparisons** when available

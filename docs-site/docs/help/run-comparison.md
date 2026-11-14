@@ -127,7 +127,7 @@ differences.
 
 ## Read The HTML
 
-The text report is the canonical artifact, but the HTML report is easier to scan:
+Keep the text report for archiving and use the HTML report to review the comparison:
 
 | Tab | Use it for |
 | --- | --- |
@@ -152,7 +152,7 @@ comparisons or biological concordance analyses.
 Use this order when reading a comparison:
 
 1. Check **Framework** and **Software** to see whether the driver, runtime, or tool table changed.
-2. Check **Execution Contract** to confirm CBIcall launched the same backend-ready plan.
+2. Check **Execution Contract** to compare the launch commands and settings.
 3. Check **Pipeline** and **Workflow files** to locate changed workflow code or config.
 4. Check **Resources** to confirm the external dependency bundle matches.
 5. Check **Outputs**, especially the VCF `calls` fingerprint and then the

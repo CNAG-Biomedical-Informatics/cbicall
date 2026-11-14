@@ -260,7 +260,7 @@ catalog, and [Run Comparison](run-comparison) for audit reports.
 | `technology` | `Illumina HiSeq` | Metadata field. |
 
 :::note[Backend-specific parameters]
-Use `snakemake_parameters`, `nextflow_parameters`, `cromwell_parameters`, and `nfcore_parameters` only for parameters owned by that backend or external workflow. CBIcall still owns the compatibility contract and blocks overrides of core values it resolves itself.
+Use `snakemake_parameters`, `nextflow_parameters`, `cromwell_parameters`, and `nfcore_parameters` for settings specific to that backend or external workflow. They cannot override the core values CBIcall has already resolved.
 :::
 
 ## Output Directory Naming

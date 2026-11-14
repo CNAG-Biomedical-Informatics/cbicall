@@ -75,14 +75,14 @@ mtDNA table. A WES/WGS cohort run is not required beforehand.
 
 ## Outputs
 
-Both modes produce the same principal artifacts:
+Both modes produce these output files:
 
 | File | Description |
 | --- | --- |
 | `01_mtoolbox/mit_prioritized_variants.txt` | Annotated variants with CBIcall-added `GT`, `DP`, and heteroplasmy values. |
 | `01_mtoolbox/VCF_file.vcf` | mtDNA VCF from MToolBox. |
 | `01_mtoolbox/mt_classification_best_results.csv` | Predicted mitochondrial haplogroups. |
-| `01_mtoolbox/mit.filtered.json` | Canonical filtered records used to generate the browser. |
+| `01_mtoolbox/mit.filtered.json` | Filtered records used to generate the browser. |
 | `02_browser/<run-id>.html` | Standalone interactive mtDNA report. |
 
 :::note[Haplogroup assignments]
@@ -101,7 +101,7 @@ The workflow builds on
 [MToolBox v1.0](https://github.com/mitoNGS/MToolBox). It converts and prepares
 the input BAM, aligns mitochondrial reads to RSRS, calls variants, predicts
 haplogroups, and performs functional annotation and prioritization. CBIcall then
-creates the canonical filtered JSON and standalone browser report.
+creates the filtered JSON and standalone browser report.
 
 - [Single-sample Bash workflow](https://github.com/CNAG-Biomedical-Informatics/cbicall/blob/main/workflows/bash/gatk-3.5/mit_single.sh)
 - [Cohort Bash workflow](https://github.com/CNAG-Biomedical-Informatics/cbicall/blob/main/workflows/bash/gatk-3.5/mit_cohort.sh)

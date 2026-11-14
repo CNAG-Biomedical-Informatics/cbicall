@@ -1,7 +1,7 @@
 # Quickstart
 
 Install CBIcall, inspect its reports with the packaged demo, then run the
-workflow family you need.
+workflow you need.
 
 If you still need to choose an installation method or workflow, start with the
 [Overview](../overview).
@@ -25,8 +25,8 @@ cbicall doctor
 ```
 
 You should see the command help, the installed CBIcall version, and a concise
-installation report. `doctor` checks the packaged contracts, `CBICALL_DATA`
-bundle metadata, and available workflow backends. Missing optional backends are
+installation report. `doctor` checks the workflow registry, resource catalog,
+bundle metadata at `CBICALL_DATA`, and available workflow backends. Missing optional backends are
 reported as warnings.
 
 ## 2. Explore the Reports
@@ -60,8 +60,8 @@ For actual workflow execution, choose one of these paths:
 
 | Path | CBIcall bundle | Other requirements | Use when |
 | --- | --- | --- | --- |
-| nf-core provider | No | Nextflow and the selected container runtime | You want to test external-provider orchestration. |
-| Bundled `cbicall-core` WES/mtDNA | Yes | Tools supplied by the bundle | You want to execute the bundled workflows and their integration contracts. |
+| nf-core provider | No | Nextflow and the selected container runtime | You want to try an nf-core workflow through CBIcall. |
+| Bundled `cbicall-core` WES/mtDNA | Yes | Tools supplied by the bundle | You want to run the bundled workflows with example data. |
 
 For nf-core, CBIcall validates the YAML and records provenance, while nf-core and
 Nextflow manage the workflow's own test data, containers, and references.
@@ -87,7 +87,7 @@ cbicall test --wes-bash -t 1
 ```
 
 This runs the bundled Bash WES workflow and validates the generated VCF against
-the expected normalized hash declared by the integration contract. It requires
+the expected normalized VCF hash in the test fixture. It requires
 the CBIcall-provided resource bundle to be installed. `CBICALL_DATA` is applied
 consistently to the bundled Bash, Snakemake, Nextflow, and Cromwell workflows.
 
@@ -100,7 +100,7 @@ the selected resource entry.
 
 ### Optional: Run the mtDNA Test
 
-Run the WES and mtDNA integration contracts together so that the WES test
+Run the WES and mtDNA tests together so that the WES test
 produces the mtDNA-only BAM consumed by MToolBox:
 
 ```bash
